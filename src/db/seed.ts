@@ -1,23 +1,20 @@
 import { createClient } from "@supabase/supabase-js";
 import "dotenv/config";
 
-// Seed via the Supabase JS client (service-role key bypasses RLS).
-// Run manually with `npm run db:seed` — never imported by the app.
-// Tables must already exist: create them first by running
-// supabase/schema.sql in the Supabase Dashboard SQL Editor.
+// Loads the archive content below into Supabase. Run: npm run db:seed
+// Tables must exist first — run supabase/schema.sql in the SQL Editor.
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
 
-if (!url || !serviceRoleKey) {
+if (!url || !key) {
   console.error(
-    "NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are required " +
-      "to seed. Copy .env.example to .env.local and fill them in from " +
-      "Supabase Dashboard -> Settings -> API."
+    "Missing NEXT_PUBLIC_SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY. " +
+      "Copy .env.example to .env.local and fill them in."
   );
   process.exit(1);
 }
 
-const supabase = createClient(url, serviceRoleKey, {
+const supabase = createClient(url, key, {
   auth: { persistSession: false, autoRefreshToken: false },
 });
 
@@ -51,7 +48,7 @@ async function insertAll(
   if (error) {
     throw new Error(
       `${table}: ${error.message} - have you run supabase/schema.sql ` +
-        `in the Supabase SQL Editor to create the tables first?`
+        `in the Supabase SQL Editor first?`
     );
   }
   console.log(`${table}: ${rows.length} rows`);
@@ -645,4 +642,7 @@ async function seed() {
   console.log("Seeding complete!");
 }
 
-seed().catch(console.error);
+seed().catch((error) => {
+  console.error(error);
+  process.exit(1);
+});
