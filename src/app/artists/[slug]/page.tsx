@@ -34,7 +34,22 @@ export default async function ArtistPage({
     .from(albums)
     .where(eq(albums.artistId, artist.id));
 
-  const timeline = (artist.careerTimeline as TimelineItem[] | null) || [];
+  // career_timeline is jsonb: current seeds store a real array, but rows
+  // seeded by older versions contain a JSON *string*. Normalise both so a
+  // string can never reach `.map()` below and crash the profile page.
+  const rawTimeline: unknown = artist.careerTimeline;
+  const timeline: TimelineItem[] = Array.isArray(rawTimeline)
+    ? (rawTimeline as TimelineItem[])
+    : typeof rawTimeline === "string"
+      ? (() => {
+          try {
+            const parsed: unknown = JSON.parse(rawTimeline);
+            return Array.isArray(parsed) ? (parsed as TimelineItem[]) : [];
+          } catch {
+            return [];
+          }
+        })()
+      : [];
 
   return (
     <div className="max-w-[1400px] mx-auto px-4 md:px-8 py-12">

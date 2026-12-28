@@ -1,9 +1,22 @@
 import { Pool } from "pg";
 import { drizzle } from "drizzle-orm/node-postgres";
+import "dotenv/config";
 import * as schema from "./schema";
 
+// Seed scripts are only run manually (`npm run db:seed`), never imported by
+// the app, so failing fast here is correct — but say *why* and how to fix it
+// instead of silently connecting to a non-existent local database.
+if (!process.env.DATABASE_URL) {
+  console.error(
+    "DATABASE_URL is required to seed. Copy .env.example to .env.local " +
+      "and fill it in (Supabase -> Connect -> Transaction pooler URI), " +
+      "then run `npm run db:push` (creates the tables) before seeding."
+  );
+  process.exit(1);
+}
+
 const pool = new Pool({
-  connectionString: process.env.DATABASE_URL || "postgresql://postgres:postgres@127.0.0.1:5432/app_db",
+  connectionString: process.env.DATABASE_URL,
 });
 const db = drizzle(pool);
 
@@ -25,7 +38,7 @@ async function seed() {
       genres: "Hip-Hop, Gully Rap",
       bio: "DIVINE is one of the most prominent figures in Indian Hip-Hop, widely credited as a foundational artist of Mumbai's Gully Rap movement. His music draws from the streets of Mumbai, documenting life in the city's working-class neighborhoods. His track 'Mere Gully Mein' with Naezy became a cultural milestone and helped inspire the Bollywood film Gully Boy (2019).",
       category: "FOUNDATIONAL",
-      careerTimeline: JSON.stringify([
+      careerTimeline: [
         { year: "2011", event: "Early career", description: "Began writing and performing Hip-Hop in Mumbai" },
         { year: "2013", event: "Yeh Mera Bombay", description: "Released early independent track" },
         { year: "2015", event: "Mere Gully Mein", description: "Collaborative track with Naezy becomes a cultural milestone" },
@@ -33,7 +46,7 @@ async function seed() {
         { year: "2019", event: "Gully Boy", description: "The Bollywood film partly inspired by his story releases" },
         { year: "2019", event: "Mass Appeal India", description: "Partnership with Mass Appeal" },
         { year: "2020", event: "Punya Paap", description: "Major album release" },
-      ]),
+      ],
       documentationScore: 85,
     },
     {
@@ -48,11 +61,11 @@ async function seed() {
       genres: "Hip-Hop, Gully Rap",
       bio: "Naezy is a pioneering figure in Mumbai's street rap scene. His track 'Aafat!' recorded on an iPad went viral and established him as one of the key voices of the Gully movement. Along with DIVINE, he became one of the primary inspirations for the film Gully Boy.",
       category: "FOUNDATIONAL",
-      careerTimeline: JSON.stringify([
+      careerTimeline: [
         { year: "2014", event: "Aafat!", description: "Viral debut recorded on an iPad" },
         { year: "2015", event: "Mere Gully Mein", description: "Collaboration with DIVINE" },
         { year: "2019", event: "Gully Boy", description: "Bollywood film partly inspired by his life" },
-      ]),
+      ],
       documentationScore: 70,
     },
     {
@@ -68,13 +81,13 @@ async function seed() {
       genres: "Hip-Hop, Lyrical Rap, Diss",
       bio: "KR$NA is widely regarded as one of the most skilled lyricists in Indian Hip-Hop. Starting his career as Young Prozpekt in the mid-2000s, he was among the earliest Delhi-based rappers to gain recognition. He later co-founded Kalamkaar and became central to DHH's diss culture.",
       category: "FOUNDATIONAL",
-      careerTimeline: JSON.stringify([
+      careerTimeline: [
         { year: "2006", event: "Young Prozpekt", description: "Began rapping under early alias" },
         { year: "2010", event: "Early YouTube", description: "Released tracks on YouTube as one of the early Delhi rappers" },
         { year: "2017", event: "Kalamkaar", description: "Co-founded Kalamkaar label" },
         { year: "2019", event: "Diss era", description: "Major diss tracks and lyrical confrontations" },
         { year: "2021", event: "Still Here", description: "Continued prolific output and collaborations" },
-      ]),
+      ],
       documentationScore: 80,
     },
     {
@@ -89,11 +102,11 @@ async function seed() {
       genres: "Hip-Hop, Commercial Rap",
       bio: "Emiway Bantai is one of the most commercially successful independent rappers in Indian Hip-Hop history. He built his career entirely through YouTube without any major label backing, eventually founding Bantai Records. His independently released tracks have garnered hundreds of millions of views.",
       category: "MAINSTREAM",
-      careerTimeline: JSON.stringify([
+      careerTimeline: [
         { year: "2013", event: "Early career", description: "Started uploading rap videos to YouTube" },
         { year: "2018", event: "Machayenge", description: "Viral hit establishing mainstream presence" },
         { year: "2019", event: "Bantai Records", description: "Founded independent label" },
-      ]),
+      ],
       documentationScore: 75,
     },
     {
@@ -108,11 +121,11 @@ async function seed() {
       genres: "Hip-Hop, Experimental Rap",
       bio: "Seedhe Maut is a Hip-Hop duo from New Delhi consisting of Encore ABJ and Calm. Known for their technical lyricism, innovative flows, and experimental production choices, they have become one of the most critically acclaimed acts in Indian Hip-Hop.",
       category: "INNOVATOR",
-      careerTimeline: JSON.stringify([
+      careerTimeline: [
         { year: "2017", event: "Formation", description: "Encore ABJ and Calm form Seedhe Maut" },
         { year: "2019", event: "Bayaan", description: "Debut album release" },
         { year: "2022", event: "Nayaab", description: "Second album, widely acclaimed" },
-      ]),
+      ],
       documentationScore: 72,
     },
     {
@@ -126,11 +139,11 @@ async function seed() {
       genres: "Hip-Hop, Alternative Hip-Hop, Experimental",
       bio: "Prabh Deep is a critically acclaimed rapper, producer, and artist from New Delhi. Known for his introspective lyricism and willingness to experiment beyond conventional Hip-Hop, he was among the first artists signed to Azadi Records and has been instrumental in shaping Delhi's underground scene.",
       category: "INNOVATOR",
-      careerTimeline: JSON.stringify([
+      careerTimeline: [
         { year: "2015", event: "Early career", description: "Emerged in Delhi's underground scene" },
         { year: "2017", event: "Class-Sikh", description: "Debut album on Azadi Records" },
         { year: "2021", event: "Tabia", description: "Experimental sophomore album" },
-      ]),
+      ],
       documentationScore: 68,
     },
     {
@@ -146,12 +159,12 @@ async function seed() {
       genres: "Hip-Hop, Punjabi Rap, Commercial Rap",
       bio: "Raftaar is one of Indian Hip-Hop's most commercially successful and influential artists. Originally part of the Mafia Mundeer collective alongside Yo Yo Honey Singh and Ikka, he later built an independent career spanning underground credibility and mainstream success.",
       category: "SCENE BUILDER",
-      careerTimeline: JSON.stringify([
+      careerTimeline: [
         { year: "2008", event: "Mafia Mundeer", description: "Part of the influential collective" },
         { year: "2012", event: "Solo career", description: "Launched independent solo career" },
         { year: "2014", event: "Mainstream breakthrough", description: "Multiple commercial hits" },
         { year: "2019", event: "MTV Hustle", description: "Judge on the rap reality show" },
-      ]),
+      ],
       documentationScore: 78,
     },
     {
@@ -166,10 +179,10 @@ async function seed() {
       genres: "Hip-Hop, Punjabi Rap",
       bio: "Bohemia is widely credited as one of the earliest Punjabi-language rappers to gain significant recognition. Born in Pakistan and based in the United States, his influence on Punjabi rap and South Asian Hip-Hop has been substantial. His album 'Vich Pardesan De' is often cited as one of the foundational Punjabi rap albums.",
       category: "PIONEER",
-      careerTimeline: JSON.stringify([
+      careerTimeline: [
         { year: "2002", event: "Early releases", description: "Among the first dedicated Punjabi rap releases" },
         { year: "2006", event: "Vich Pardesan De", description: "Landmark Punjabi rap album" },
-      ]),
+      ],
       documentationScore: 55,
     },
     {
@@ -184,12 +197,12 @@ async function seed() {
       genres: "Hip-Hop, Trap, Drill",
       bio: "MC ST∆N emerged from Pune's underground scene with a distinctive style blending trap, drill, and street narratives. His mixtape Tadipaar became one of the most discussed projects in DHH. He gained massive mainstream visibility after appearing on Bigg Boss 16.",
       category: "NEW GENERATION",
-      careerTimeline: JSON.stringify([
+      careerTimeline: [
         { year: "2018", event: "Early career", description: "Began releasing music from Pune" },
         { year: "2019", event: "Viral tracks", description: "Several tracks gained major traction" },
         { year: "2020", event: "Tadipaar", description: "Critically discussed mixtape release" },
         { year: "2022", event: "Bigg Boss 16", description: "Major mainstream exposure" },
-      ]),
+      ],
       documentationScore: 65,
     },
     {
@@ -204,10 +217,10 @@ async function seed() {
       genres: "Rap, Pop Rap",
       bio: "Baba Sehgal is often cited as one of the earliest known commercial rappers in India. His debut 'Thanda Thanda Paani' (1991) is frequently referenced as a pioneering moment in Indian rap, though the extent of his connection to Hip-Hop culture versus pop novelty is debated among historians.",
       category: "PIONEER",
-      careerTimeline: JSON.stringify([
+      careerTimeline: [
         { year: "1991", event: "Thanda Thanda Paani", description: "One of the earliest known commercial rap releases in India" },
         { year: "1992", event: "Album releases", description: "Continued releasing rap-influenced albums" },
-      ]),
+      ],
       documentationScore: 45,
     },
     {
@@ -222,10 +235,10 @@ async function seed() {
       genres: "Hip-Hop, Alternative",
       bio: "Hanumankind is a rapper from Bangalore known for his intense delivery and production-forward approach. His track 'Big Dawgs' achieved massive viral success internationally in 2024, becoming one of the biggest Indian Hip-Hop moments on the global stage.",
       category: "NEW GENERATION",
-      careerTimeline: JSON.stringify([
+      careerTimeline: [
         { year: "2017", event: "Early career", description: "Began releasing music from Bangalore" },
         { year: "2024", event: "Big Dawgs", description: "Massive international viral hit" },
-      ]),
+      ],
       documentationScore: 55,
     },
     {
@@ -240,10 +253,10 @@ async function seed() {
       genres: "Hip-Hop, Commercial Rap",
       bio: "Ikka is a veteran rapper from Delhi who was part of the Mafia Mundeer collective. He has maintained a long career spanning underground and commercial Hip-Hop, collaborating extensively across the Indian music industry.",
       category: "SCENE BUILDER",
-      careerTimeline: JSON.stringify([
+      careerTimeline: [
         { year: "2008", event: "Mafia Mundeer", description: "Member of the influential collective" },
         { year: "2013", event: "Solo career", description: "Established independent presence" },
-      ]),
+      ],
       documentationScore: 55,
     },
   ];
