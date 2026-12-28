@@ -1,9 +1,22 @@
 import { Pool } from "pg";
 import { drizzle } from "drizzle-orm/node-postgres";
+import "dotenv/config";
 import * as schema from "./schema";
 
+// Seed scripts are only run manually (`npm run db:seed`), never imported by
+// the app, so failing fast here is correct — but say *why* and how to fix it
+// instead of silently connecting to a non-existent local database.
+if (!process.env.DATABASE_URL) {
+  console.error(
+    "DATABASE_URL is required to seed. Copy .env.example to .env.local " +
+      "and fill it in (Supabase -> Connect -> Transaction pooler URI), " +
+      "then run `npm run db:push` (creates the tables) before seeding."
+  );
+  process.exit(1);
+}
+
 const pool = new Pool({
-  connectionString: process.env.DATABASE_URL || "postgresql://postgres:postgres@127.0.0.1:5432/app_db",
+  connectionString: process.env.DATABASE_URL,
 });
 const db = drizzle(pool);
 
