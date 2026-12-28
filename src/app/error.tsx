@@ -3,7 +3,7 @@
 import Link from "next/link";
 
 // Shown when a server component throws while rendering — most commonly when
-// the database is unreachable (paused Supabase project, missing DATABASE_URL,
+// the Supabase database is unreachable (paused project, missing env vars,
 // or tables not yet created). Without this boundary the visitor (and Vercel)
 // only see a bare Next.js 500. The layout (nav/footer) stays intact.
 export default function ErrorPage({
@@ -24,8 +24,10 @@ export default function ErrorPage({
         This page reads from the database, and the database could not be
         reached right now. If this keeps happening, the site owner needs to
         check the Supabase project status and the{" "}
-        <code className="text-archive-gray-200">DATABASE_URL</code> setting on
-        Vercel — see DEPLOYMENT.md in the repository.
+        <code className="text-archive-gray-200">NEXT_PUBLIC_SUPABASE_URL</code>{" "}
+        /{" "}
+        <code className="text-archive-gray-200">SUPABASE_SERVICE_ROLE_KEY</code>{" "}
+        settings on Vercel — see README.md in the repository.
       </p>
       <div className="flex flex-wrap justify-center gap-3">
         <button

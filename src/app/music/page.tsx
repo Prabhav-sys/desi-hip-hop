@@ -1,6 +1,5 @@
-import { db } from "@/db";
-import { songs, albums } from "@/db/schema";
-import { desc } from "drizzle-orm";
+import { getSupabase, selectAll } from "@/db/supabase";
+import type { Song, Album } from "@/db/types";
 import { SectionHeader } from "@/components/SectionHeader";
 
 export const dynamic = "force-dynamic";
@@ -11,9 +10,10 @@ export const metadata = {
 };
 
 export default async function MusicPage() {
+  const supabase = getSupabase();
   const [allSongs, allAlbums] = await Promise.all([
-    db.select().from(songs),
-    db.select().from(albums),
+    selectAll<Song>(supabase.from("songs").select("*")),
+    selectAll<Album>(supabase.from("albums").select("*")),
   ]);
 
   return (
@@ -56,20 +56,20 @@ export default async function MusicPage() {
               className="border border-archive-gray-800 bg-archive-dark hover:border-archive-gray-700 transition-colors p-6"
             >
               <div className="flex items-baseline justify-between mb-3">
-                <span className="text-archive-accent font-mono text-xs">{album.releaseDate}</span>
+                <span className="text-archive-accent font-mono text-xs">{album.release_date}</span>
                 <span className="text-archive-gray-600 text-[10px] tracking-wider uppercase font-mono border border-archive-gray-700 px-2 py-0.5">
                   {album.type}
                 </span>
               </div>
               <h3 className="text-archive-white font-bold text-lg">{album.title}</h3>
-              {album.label && (
-                <p className="text-archive-gray-500 text-xs mt-1 font-mono">{album.label}</p>
+              {album.label_name && (
+                <p className="text-archive-gray-500 text-xs mt-1 font-mono">{album.label_name}</p>
               )}
               {album.language && (
                 <p className="text-archive-gray-600 text-[10px] mt-1">🗣 {album.language}</p>
               )}
-              {album.trackCount && (
-                <p className="text-archive-gray-600 text-[10px] mt-1">{album.trackCount} tracks</p>
+              {album.track_count && (
+                <p className="text-archive-gray-600 text-[10px] mt-1">{album.track_count} tracks</p>
               )}
               {album.description && (
                 <p className="text-archive-gray-400 text-sm mt-3 leading-relaxed">{album.description}</p>
@@ -90,7 +90,7 @@ export default async function MusicPage() {
             >
               <div className="flex flex-col md:flex-row md:items-center gap-2 md:gap-6">
                 <span className="text-archive-accent font-mono text-xs w-20 shrink-0">
-                  {song.releaseDate}
+                  {song.release_date}
                 </span>
                 <div className="flex-1">
                   <h3 className="text-archive-white font-semibold text-base">
@@ -119,9 +119,9 @@ export default async function MusicPage() {
                   </span>
                 </div>
               </div>
-              {song.historicalContext && (
+              {song.historical_context && (
                 <div className="mt-3 ml-0 md:ml-20 border-l-2 border-archive-accent/30 pl-3">
-                  <p className="text-archive-gray-500 text-xs italic">{song.historicalContext}</p>
+                  <p className="text-archive-gray-500 text-xs italic">{song.historical_context}</p>
                 </div>
               )}
             </div>

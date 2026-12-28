@@ -1,7 +1,6 @@
 import Link from "next/link";
-import { db } from "@/db";
-import { artists, timelineEvents, scenes, movements, stories, songs, albums, labels } from "@/db/schema";
-import { desc, eq } from "drizzle-orm";
+import { getSupabase, selectAll } from "@/db/supabase";
+import type { Artist, TimelineEvent, Scene, Movement, Story, Song, Album, Label } from "@/db/types";
 import { SectionHeader } from "@/components/SectionHeader";
 import { ConfidenceBadge } from "@/components/ConfidenceBadge";
 
@@ -22,16 +21,17 @@ const languageList = [
 ];
 
 export default async function HomePage() {
+  const supabase = getSupabase();
   const [allArtists, timeline, allScenes, allMovements, allStories, allSongs, allAlbums, allLabels] =
     await Promise.all([
-      db.select().from(artists).orderBy(desc(artists.documentationScore)).limit(8),
-      db.select().from(timelineEvents).orderBy(timelineEvents.year).limit(20),
-      db.select().from(scenes).limit(10),
-      db.select().from(movements).limit(6),
-      db.select().from(stories).limit(4),
-      db.select().from(songs).limit(6),
-      db.select().from(albums).limit(6),
-      db.select().from(labels).limit(6),
+      selectAll<Artist>(supabase.from("artists").select("*").order("documentation_score", { ascending: false }).limit(8)),
+      selectAll<TimelineEvent>(supabase.from("timeline_events").select("*").order("year", { ascending: true }).limit(20)),
+      selectAll<Scene>(supabase.from("scenes").select("*").limit(10)),
+      selectAll<Movement>(supabase.from("movements").select("*").limit(6)),
+      selectAll<Story>(supabase.from("stories").select("*").limit(4)),
+      selectAll<Song>(supabase.from("songs").select("*").limit(6)),
+      selectAll<Album>(supabase.from("albums").select("*").limit(6)),
+      selectAll<Label>(supabase.from("labels").select("*").limit(6)),
     ]);
 
   return (
@@ -164,9 +164,9 @@ export default async function HomePage() {
               <p className="text-archive-gray-400 text-sm leading-relaxed">
                 {event.description}
               </p>
-              {event.whyItMatters && (
+              {event.why_it_matters && (
                 <p className="text-archive-gray-500 text-xs mt-1 italic">
-                  ↳ {event.whyItMatters}
+                  ↳ {event.why_it_matters}
                 </p>
               )}
             </div>
@@ -234,7 +234,7 @@ export default async function HomePage() {
             >
               <div className="flex items-start justify-between mb-3">
                 <div className="w-10 h-10 bg-archive-gray-800 border border-archive-gray-700 flex items-center justify-center text-archive-accent font-black text-sm">
-                  {artist.stageName.charAt(0)}
+                  {artist.stage_name.charAt(0)}
                 </div>
                 {artist.category && (
                   <span className="text-[9px] tracking-wider uppercase font-mono text-archive-gray-500 border border-archive-gray-700 px-2 py-0.5">
@@ -243,15 +243,15 @@ export default async function HomePage() {
                 )}
               </div>
               <h3 className="text-archive-white font-bold text-base group-hover:text-archive-accent transition-colors">
-                {artist.stageName}
+                {artist.stage_name}
               </h3>
               <div className="flex items-center gap-2 mt-1 text-archive-gray-500 text-xs">
                 {artist.city && <span>{artist.city}</span>}
-                {artist.city && artist.activeFrom && (
+                {artist.city && artist.active_from && (
                   <span className="text-archive-gray-700">·</span>
                 )}
-                {artist.activeFrom && (
-                  <span>Since {artist.activeFrom}</span>
+                {artist.active_from && (
+                  <span>Since {artist.active_from}</span>
                 )}
               </div>
               {artist.genres && (
@@ -279,7 +279,7 @@ export default async function HomePage() {
             >
               <div className="flex items-baseline justify-between mb-2">
                 <span className="text-archive-accent font-mono text-xs">
-                  {song.releaseDate}
+                  {song.release_date}
                 </span>
                 <span className="text-archive-gray-600 text-[10px] tracking-wider uppercase">
                   {song.type}
@@ -298,9 +298,9 @@ export default async function HomePage() {
                   Prod. {song.producer}
                 </p>
               )}
-              {song.historicalContext && (
+              {song.historical_context && (
                 <p className="text-archive-gray-400 text-xs mt-3 leading-relaxed border-l-2 border-archive-accent/30 pl-3">
-                  {song.historicalContext}
+                  {song.historical_context}
                 </p>
               )}
             </div>
@@ -434,7 +434,7 @@ export default async function HomePage() {
             >
               <div className="flex items-baseline justify-between mb-2">
                 <span className="text-archive-accent font-mono text-xs">
-                  {album.releaseDate}
+                  {album.release_date}
                 </span>
                 <span className="text-archive-gray-600 text-[10px] tracking-wider uppercase">
                   {album.type}
@@ -443,9 +443,9 @@ export default async function HomePage() {
               <h3 className="text-archive-white font-bold text-base">
                 {album.title}
               </h3>
-              {album.label && (
+              {album.label_name && (
                 <p className="text-archive-gray-600 text-[11px] mt-1 font-mono">
-                  {album.label}
+                  {album.label_name}
                 </p>
               )}
               {album.description && (

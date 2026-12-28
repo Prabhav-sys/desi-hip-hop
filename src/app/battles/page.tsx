@@ -1,5 +1,5 @@
-import { db } from "@/db";
-import { battles } from "@/db/schema";
+import { getSupabase, selectAll } from "@/db/supabase";
+import type { Battle } from "@/db/types";
 import Link from "next/link";
 import { ConfidenceBadge } from "@/components/ConfidenceBadge";
 
@@ -11,7 +11,8 @@ export const metadata = {
 };
 
 export default async function BattlesPage() {
-  const allBattles = await db.select().from(battles);
+  const supabase = getSupabase();
+  const allBattles = await selectAll<Battle>(supabase.from("battles").select("*"));
 
   return (
     <div className="max-w-[1400px] mx-auto px-4 md:px-8 py-12">

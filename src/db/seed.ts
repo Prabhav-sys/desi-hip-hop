@@ -1,24 +1,61 @@
-import { Pool } from "pg";
-import { drizzle } from "drizzle-orm/node-postgres";
+import { createClient } from "@supabase/supabase-js";
 import "dotenv/config";
-import * as schema from "./schema";
 
-// Seed scripts are only run manually (`npm run db:seed`), never imported by
-// the app, so failing fast here is correct — but say *why* and how to fix it
-// instead of silently connecting to a non-existent local database.
-if (!process.env.DATABASE_URL) {
+// Seed via the Supabase JS client (service-role key bypasses RLS).
+// Run manually with `npm run db:seed` — never imported by the app.
+// Tables must already exist: create them first by running
+// supabase/schema.sql in the Supabase Dashboard SQL Editor.
+const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+
+if (!url || !serviceRoleKey) {
   console.error(
-    "DATABASE_URL is required to seed. Copy .env.example to .env.local " +
-      "and fill it in (Supabase -> Connect -> Transaction pooler URI), " +
-      "then run `npm run db:push` (creates the tables) before seeding."
+    "NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are required " +
+      "to seed. Copy .env.example to .env.local and fill them in from " +
+      "Supabase Dashboard -> Settings -> API."
   );
   process.exit(1);
 }
 
-const pool = new Pool({
-  connectionString: process.env.DATABASE_URL,
+const supabase = createClient(url, serviceRoleKey, {
+  auth: { persistSession: false, autoRefreshToken: false },
 });
-const db = drizzle(pool);
+
+// Seed objects below use camelCase keys; Supabase columns are snake_case.
+const COLUMN_OVERRIDES: Record<string, string> = {
+  trigger: "trigger_event",
+  artists: "artists_list",
+};
+
+function toRow(obj: Record<string, unknown>): Record<string, unknown> {
+  const row: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(obj)) {
+    const column =
+      COLUMN_OVERRIDES[key] ??
+      key.replace(/[A-Z]/g, (c) => `_${c.toLowerCase()}`);
+    row[column] = value;
+  }
+  return row;
+}
+
+async function insertAll(
+  table: string,
+  rows: Record<string, unknown>[],
+  onConflict?: string
+) {
+  const mapped = rows.map(toRow);
+  const query = onConflict
+    ? supabase.from(table).upsert(mapped, { onConflict, ignoreDuplicates: true })
+    : supabase.from(table).insert(mapped);
+  const { error } = await query;
+  if (error) {
+    throw new Error(
+      `${table}: ${error.message} - have you run supabase/schema.sql ` +
+        `in the Supabase SQL Editor to create the tables first?`
+    );
+  }
+  console.log(`${table}: ${rows.length} rows`);
+}
 
 async function seed() {
   console.log("Seeding database...");
@@ -261,9 +298,7 @@ async function seed() {
     },
   ];
 
-  for (const a of artistData) {
-    await db.insert(schema.artists).values(a as typeof schema.artists.$inferInsert).onConflictDoNothing();
-  }
+  await insertAll("artists", artistData, "slug");
 
   // ─── SCENES ───
   const sceneData = [
@@ -337,9 +372,7 @@ async function seed() {
     },
   ];
 
-  for (const s of sceneData) {
-    await db.insert(schema.scenes).values(s as typeof schema.scenes.$inferInsert).onConflictDoNothing();
-  }
+  await insertAll("scenes", sceneData, "slug");
 
   // ─── MOVEMENTS ───
   const movementData = [
@@ -384,9 +417,7 @@ async function seed() {
     },
   ];
 
-  for (const m of movementData) {
-    await db.insert(schema.movements).values(m as typeof schema.movements.$inferInsert).onConflictDoNothing();
-  }
+  await insertAll("movements", movementData, "slug");
 
   // ─── TIMELINE EVENTS ───
   const timelineData = [
@@ -410,9 +441,7 @@ async function seed() {
     { date: "2024", year: 2024, title: "Hanumankind's 'Big Dawgs' goes globally viral", type: "SONG", location: "Bangalore", description: "The track achieved massive international virality.", whyItMatters: "One of the biggest global moments for an Indian Hip-Hop track.", confidence: "VERIFIED", era: "2020s", category: "SONG" },
   ];
 
-  for (const t of timelineData) {
-    await db.insert(schema.timelineEvents).values(t as typeof schema.timelineEvents.$inferInsert);
-  }
+  await insertAll("timeline_events", timelineData);
 
   // ─── BEEFS ───
   const beefData = [
@@ -438,9 +467,7 @@ async function seed() {
     },
   ];
 
-  for (const b of beefData) {
-    await db.insert(schema.beefs).values(b as typeof schema.beefs.$inferInsert).onConflictDoNothing();
-  }
+  await insertAll("beefs", beefData, "slug");
 
   // ─── LABELS ───
   const labelData = [
@@ -486,9 +513,7 @@ async function seed() {
     },
   ];
 
-  for (const l of labelData) {
-    await db.insert(schema.labels).values(l as typeof schema.labels.$inferInsert).onConflictDoNothing();
-  }
+  await insertAll("labels", labelData, "slug");
 
   // ─── CREWS ───
   const crewData = [
@@ -531,9 +556,7 @@ async function seed() {
     },
   ];
 
-  for (const c of crewData) {
-    await db.insert(schema.crews).values(c as typeof schema.crews.$inferInsert).onConflictDoNothing();
-  }
+  await insertAll("crews", crewData, "slug");
 
   // ─── CREATORS ───
   const creatorData = [
@@ -553,9 +576,7 @@ async function seed() {
     },
   ];
 
-  for (const cr of creatorData) {
-    await db.insert(schema.creators).values(cr as typeof schema.creators.$inferInsert).onConflictDoNothing();
-  }
+  await insertAll("creators", creatorData, "slug");
 
   // ─── STORIES ───
   const storyData = [
@@ -597,9 +618,7 @@ async function seed() {
     },
   ];
 
-  for (const s of storyData) {
-    await db.insert(schema.stories).values(s as typeof schema.stories.$inferInsert).onConflictDoNothing();
-  }
+  await insertAll("stories", storyData, "slug");
 
   // ─── SONGS ───
   const songData = [
@@ -610,9 +629,7 @@ async function seed() {
     { slug: "big-dawgs", title: "Big Dawgs", artistId: 11, releaseDate: "2024", language: "English", genre: "Hip-Hop", type: "single", description: "Hanumankind's internationally viral track.", historicalContext: "One of the biggest global moments for Indian Hip-Hop." },
   ];
 
-  for (const s of songData) {
-    await db.insert(schema.songs).values(s as typeof schema.songs.$inferInsert).onConflictDoNothing();
-  }
+  await insertAll("songs", songData, "slug");
 
   // ─── ALBUMS ───
   const albumData = [
@@ -623,12 +640,9 @@ async function seed() {
     { slug: "punya-paap", title: "Punya Paap", artistId: 1, releaseDate: "2020", type: "Album", label: "Gully Gang / Mass Appeal", language: "Hindi", description: "DIVINE's major album release.", trackCount: 14 },
   ];
 
-  for (const a of albumData) {
-    await db.insert(schema.albums).values(a as typeof schema.albums.$inferInsert).onConflictDoNothing();
-  }
+  await insertAll("albums", albumData, "slug");
 
   console.log("Seeding complete!");
-  await pool.end();
 }
 
 seed().catch(console.error);

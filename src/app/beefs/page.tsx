@@ -1,5 +1,5 @@
-import { db } from "@/db";
-import { beefs } from "@/db/schema";
+import { getSupabase, selectAll } from "@/db/supabase";
+import type { Beef } from "@/db/types";
 import Link from "next/link";
 import { ConfidenceBadge } from "@/components/ConfidenceBadge";
 
@@ -11,7 +11,8 @@ export const metadata = {
 };
 
 export default async function BeefsPage() {
-  const allBeefs = await db.select().from(beefs);
+  const supabase = getSupabase();
+  const allBeefs = await selectAll<Beef>(supabase.from("beefs").select("*"));
 
   return (
     <div className="max-w-[1400px] mx-auto px-4 md:px-8 py-12">
@@ -72,10 +73,10 @@ export default async function BeefsPage() {
                 Participants: {beef.participants}
               </p>
             )}
-            {beef.startDate && (
+            {beef.start_date && (
               <p className="text-archive-gray-500 text-xs mt-1 font-mono">
-                Period: {beef.startDate}
-                {beef.endDate ? ` – ${beef.endDate}` : ""}
+                Period: {beef.start_date}
+                {beef.end_date ? ` – ${beef.end_date}` : ""}
               </p>
             )}
             {beef.context && (

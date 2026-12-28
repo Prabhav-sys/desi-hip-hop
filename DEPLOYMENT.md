@@ -1,5 +1,14 @@
 # Why the site would not go live — diagnosis & deployment checklist
 
+> **Update (Supabase-only migration):** the data layer has been migrated
+> from Drizzle/`pg` to `@supabase/supabase-js`. There is no
+> `DATABASE_URL` anymore — the app uses `NEXT_PUBLIC_SUPABASE_URL` +
+> `SUPABASE_SERVICE_ROLE_KEY` (see `.env.example`). Tables are created by
+> running `supabase/schema.sql` in the Supabase SQL Editor, content is
+> loaded with `npm run db:seed`. The `DATABASE_URL` steps below are kept
+> only as the historical record of the original failure; follow
+> `README.md` for the current setup.
+
 ## TL;DR
 
 The code itself compiles, type-checks and lints fine. The site failed to

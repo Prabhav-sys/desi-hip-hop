@@ -1,6 +1,5 @@
-import { db } from "@/db";
-import { scenes } from "@/db/schema";
-import { eq } from "drizzle-orm";
+import { getSupabase, selectOne } from "@/db/supabase";
+import type { Scene } from "@/db/types";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 
@@ -13,11 +12,10 @@ export default async function ScenePage({
 }) {
   const { slug } = await params;
 
-  const [scene] = await db
-    .select()
-    .from(scenes)
-    .where(eq(scenes.slug, slug))
-    .limit(1);
+  const supabase = getSupabase();
+  const scene = await selectOne<Scene>(
+    supabase.from("scenes").select("*").eq("slug", slug).maybeSingle()
+  );
 
   if (!scene) return notFound();
 
@@ -95,11 +93,11 @@ export default async function ScenePage({
           </div>
         )}
 
-        {scene.keyArtists && (
+        {scene.key_artists && (
           <div className="mt-10">
             <h2 className="text-archive-white text-xl font-bold mb-3">Key Artists</h2>
             <div className="flex flex-wrap gap-2">
-              {scene.keyArtists.split(",").map((artist) => (
+              {scene.key_artists.split(",").map((artist) => (
                 <span
                   key={artist.trim()}
                   className="px-3 py-1.5 border border-archive-gray-700 text-archive-gray-300 text-xs"
@@ -111,10 +109,10 @@ export default async function ScenePage({
           </div>
         )}
 
-        {scene.keyEvents && (
+        {scene.key_events && (
           <div className="mt-10">
             <h2 className="text-archive-white text-xl font-bold mb-3">Key Events</h2>
-            <p className="text-archive-gray-300 text-base leading-relaxed">{scene.keyEvents}</p>
+            <p className="text-archive-gray-300 text-base leading-relaxed">{scene.key_events}</p>
           </div>
         )}
 

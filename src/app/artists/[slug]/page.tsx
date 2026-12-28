@@ -1,6 +1,5 @@
-import { db } from "@/db";
-import { artists, songs, albums } from "@/db/schema";
-import { eq } from "drizzle-orm";
+import { getSupabase, selectAll, selectOne } from "@/db/supabase";
+import type { Artist, Song, Album } from "@/db/types";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { ConfidenceBadge } from "@/components/ConfidenceBadge";
@@ -16,28 +15,25 @@ export default async function ArtistPage({
 }) {
   const { slug } = await params;
 
-  const [artist] = await db
-    .select()
-    .from(artists)
-    .where(eq(artists.slug, slug))
-    .limit(1);
+  const supabase = getSupabase();
+  const artist = await selectOne<Artist>(
+    supabase.from("artists").select("*").eq("slug", slug).maybeSingle()
+  );
 
   if (!artist) return notFound();
 
-  const artistSongs = await db
-    .select()
-    .from(songs)
-    .where(eq(songs.artistId, artist.id));
+  const artistSongs = await selectAll<Song>(
+    supabase.from("songs").select("*").eq("artist_id", artist.id)
+  );
 
-  const artistAlbums = await db
-    .select()
-    .from(albums)
-    .where(eq(albums.artistId, artist.id));
+  const artistAlbums = await selectAll<Album>(
+    supabase.from("albums").select("*").eq("artist_id", artist.id)
+  );
 
-  // career_timeline is jsonb: current seeds store a real array, but rows
-  // seeded by older versions contain a JSON *string*. Normalise both so a
+  // career_timeline may be an array (current seeds) or a legacy JSON
+  // *string* (older seeds). Normalise both so a
   // string can never reach `.map()` below and crash the profile page.
-  const rawTimeline: unknown = artist.careerTimeline;
+  const rawTimeline: unknown = artist.career_timeline;
   const timeline: TimelineItem[] = Array.isArray(rawTimeline)
     ? (rawTimeline as TimelineItem[])
     : typeof rawTimeline === "string"
@@ -66,7 +62,7 @@ export default async function ArtistPage({
           Artists
         </Link>
         <span>/</span>
-        <span className="text-archive-gray-300">{artist.stageName}</span>
+        <span className="text-archive-gray-300">{artist.stage_name}</span>
       </div>
 
       {/* Header */}
@@ -82,12 +78,12 @@ export default async function ArtistPage({
           </div>
 
           <h1 className="text-5xl md:text-6xl lg:text-7xl font-black text-archive-white tracking-tighter leading-[0.9]">
-            {artist.stageName}
+            {artist.stage_name}
           </h1>
 
-          {artist.realName && (
+          {artist.real_name && (
             <p className="text-archive-gray-400 text-lg mt-3">
-              {artist.realName}
+              {artist.real_name}
             </p>
           )}
 
@@ -116,8 +112,8 @@ export default async function ArtistPage({
               { label: "City", value: artist.city },
               { label: "State", value: artist.state },
               { label: "Country", value: artist.country },
-              { label: "Active From", value: artist.activeFrom },
-              { label: "Active To", value: artist.activeTo || "Present" },
+              { label: "Active From", value: artist.active_from },
+              { label: "Active To", value: artist.active_to || "Present" },
               { label: "Languages", value: artist.languages },
               { label: "Genres", value: artist.genres },
             ]
@@ -144,22 +140,22 @@ export default async function ArtistPage({
                 Documentation Score
               </span>
               <span className="text-archive-accent font-mono text-sm font-semibold">
-                {artist.documentationScore}%
+                {artist.documentation_score}%
               </span>
             </div>
             <div className="h-1.5 bg-archive-gray-800 rounded-full overflow-hidden">
               <div
                 className="h-full bg-archive-accent rounded-full transition-all"
-                style={{ width: `${artist.documentationScore}%` }}
+                style={{ width: `${artist.documentation_score}%` }}
               />
             </div>
           </div>
 
           {/* External Links */}
           <div className="mt-6 pt-4 border-t border-archive-gray-800 space-y-2">
-            {artist.spotifyUrl && (
+            {artist.spotify_url && (
               <a
-                href={artist.spotifyUrl}
+                href={artist.spotify_url}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="block text-archive-gray-400 hover:text-archive-accent text-xs transition-colors"
@@ -167,9 +163,9 @@ export default async function ArtistPage({
                 → Spotify
               </a>
             )}
-            {artist.youtubeUrl && (
+            {artist.youtube_url && (
               <a
-                href={artist.youtubeUrl}
+                href={artist.youtube_url}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="block text-archive-gray-400 hover:text-archive-accent text-xs transition-colors"
@@ -177,9 +173,9 @@ export default async function ArtistPage({
                 → YouTube
               </a>
             )}
-            {artist.instagramUrl && (
+            {artist.instagram_url && (
               <a
-                href={artist.instagramUrl}
+                href={artist.instagram_url}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="block text-archive-gray-400 hover:text-archive-accent text-xs transition-colors"
@@ -230,7 +226,7 @@ export default async function ArtistPage({
               >
                 <div className="flex items-baseline justify-between mb-2">
                   <span className="text-archive-accent font-mono text-xs">
-                    {album.releaseDate}
+                    {album.release_date}
                   </span>
                   <span className="text-archive-gray-600 text-[10px] tracking-wider uppercase">
                     {album.type}
@@ -239,9 +235,9 @@ export default async function ArtistPage({
                 <h3 className="text-archive-white font-bold text-base">
                   {album.title}
                 </h3>
-                {album.label && (
+                {album.label_name && (
                   <p className="text-archive-gray-600 text-[11px] mt-1 font-mono">
-                    {album.label}
+                    {album.label_name}
                   </p>
                 )}
                 {album.description && (
@@ -268,7 +264,7 @@ export default async function ArtistPage({
                 className="flex flex-col md:flex-row md:items-center gap-2 md:gap-6 p-4 hover:bg-archive-gray-900/50 transition-colors"
               >
                 <span className="text-archive-accent font-mono text-xs w-16 shrink-0">
-                  {song.releaseDate}
+                  {song.release_date}
                 </span>
                 <h3 className="text-archive-white font-semibold text-sm flex-1">
                   {song.title}

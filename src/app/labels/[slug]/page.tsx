@@ -1,6 +1,5 @@
-import { db } from "@/db";
-import { labels } from "@/db/schema";
-import { eq } from "drizzle-orm";
+import { getSupabase, selectOne } from "@/db/supabase";
+import type { Label } from "@/db/types";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 
@@ -13,11 +12,10 @@ export default async function LabelPage({
 }) {
   const { slug } = await params;
 
-  const [label] = await db
-    .select()
-    .from(labels)
-    .where(eq(labels.slug, slug))
-    .limit(1);
+  const supabase = getSupabase();
+  const label = await selectOne<Label>(
+    supabase.from("labels").select("*").eq("slug", slug).maybeSingle()
+  );
 
   if (!label) return notFound();
 
@@ -61,10 +59,10 @@ export default async function LabelPage({
               <p className="text-archive-white font-semibold mt-1">{label.founders}</p>
             </div>
           )}
-          {label.parentCompany && (
+          {label.parent_company && (
             <div className="border border-archive-gray-800 bg-archive-dark p-4">
               <span className="text-archive-gray-600 text-[10px] tracking-wider uppercase">Parent Company</span>
-              <p className="text-archive-white font-semibold mt-1">{label.parentCompany}</p>
+              <p className="text-archive-white font-semibold mt-1">{label.parent_company}</p>
             </div>
           )}
         </div>
@@ -76,11 +74,11 @@ export default async function LabelPage({
           </div>
         )}
 
-        {label.artists && (
+        {label.artists_list && (
           <div className="mt-10">
             <h2 className="text-archive-white text-xl font-bold mb-3">Artists</h2>
             <div className="flex flex-wrap gap-2">
-              {label.artists.split(",").map((artist) => (
+              {label.artists_list.split(",").map((artist) => (
                 <span
                   key={artist.trim()}
                   className="px-3 py-1.5 border border-archive-gray-700 text-archive-gray-300 text-xs"

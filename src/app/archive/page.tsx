@@ -1,5 +1,5 @@
-import { db } from "@/db";
-import { stories, crews, creators } from "@/db/schema";
+import { getSupabase, selectAll } from "@/db/supabase";
+import type { Story, Crew, Creator } from "@/db/types";
 import Link from "next/link";
 import { SectionHeader } from "@/components/SectionHeader";
 
@@ -11,10 +11,11 @@ export const metadata = {
 };
 
 export default async function ArchivePage() {
+  const supabase = getSupabase();
   const [allStories, allCrews, allCreators] = await Promise.all([
-    db.select().from(stories),
-    db.select().from(crews),
-    db.select().from(creators),
+    selectAll<Story>(supabase.from("stories").select("*")),
+    selectAll<Crew>(supabase.from("crews").select("*")),
+    selectAll<Creator>(supabase.from("creators").select("*")),
   ]);
 
   return (

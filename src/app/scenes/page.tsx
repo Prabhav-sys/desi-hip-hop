@@ -1,5 +1,5 @@
-import { db } from "@/db";
-import { scenes } from "@/db/schema";
+import { getSupabase, selectAll } from "@/db/supabase";
+import type { Scene } from "@/db/types";
 import Link from "next/link";
 
 export const dynamic = "force-dynamic";
@@ -10,7 +10,8 @@ export const metadata = {
 };
 
 export default async function ScenesPage() {
-  const allScenes = await db.select().from(scenes);
+  const supabase = getSupabase();
+  const allScenes = await selectAll<Scene>(supabase.from("scenes").select("*"));
 
   return (
     <div className="max-w-[1400px] mx-auto px-4 md:px-8 py-12">
@@ -61,13 +62,13 @@ export default async function ScenesPage() {
                 {scene.description}
               </p>
             )}
-            {scene.keyArtists && (
+            {scene.key_artists && (
               <div className="mt-4 pt-3 border-t border-archive-gray-800">
                 <span className="text-archive-gray-600 text-[10px] tracking-wider uppercase">
                   Key Artists:
                 </span>
                 <p className="text-archive-gray-400 text-xs mt-1">
-                  {scene.keyArtists}
+                  {scene.key_artists}
                 </p>
               </div>
             )}

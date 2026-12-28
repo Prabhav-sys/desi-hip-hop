@@ -1,6 +1,5 @@
-import { db } from "@/db";
-import { timelineEvents } from "@/db/schema";
-import { asc } from "drizzle-orm";
+import { getSupabase, selectAll } from "@/db/supabase";
+import type { TimelineEvent } from "@/db/types";
 import Link from "next/link";
 import { ConfidenceBadge } from "@/components/ConfidenceBadge";
 
@@ -20,13 +19,13 @@ const eras = [
 ];
 
 export default async function TimelinePage() {
-  const events = await db
-    .select()
-    .from(timelineEvents)
-    .orderBy(asc(timelineEvents.year));
+  const supabase = getSupabase();
+  const events = await selectAll<TimelineEvent>(
+    supabase.from("timeline_events").select("*").order("year", { ascending: true })
+  );
 
   // Group by year
-  const groupedByYear: Record<number, typeof events> = {};
+  const groupedByYear: Record<number, TimelineEvent[]> = {};
   for (const event of events) {
     if (!groupedByYear[event.year]) {
       groupedByYear[event.year] = [];
@@ -135,13 +134,13 @@ export default async function TimelinePage() {
                         {event.description}
                       </p>
                     )}
-                    {event.whyItMatters && (
+                    {event.why_it_matters && (
                       <div className="mt-3 border-l-2 border-archive-accent/30 pl-3">
                         <p className="text-archive-gray-500 text-xs italic">
                           <span className="text-archive-accent not-italic font-semibold text-[10px] uppercase tracking-wider">
                             Why it matters:{" "}
                           </span>
-                          {event.whyItMatters}
+                          {event.why_it_matters}
                         </p>
                       </div>
                     )}
