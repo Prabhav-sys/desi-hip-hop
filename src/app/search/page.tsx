@@ -1,6 +1,5 @@
-import { db } from "@/db";
-import { artists, songs, albums, scenes, movements, beefs, labels, timelineEvents } from "@/db/schema";
-import { ilike, or } from "drizzle-orm";
+import { getSupabase, selectAll } from "@/db/supabase";
+import type { Artist, Song, Album, Scene, Movement, Beef, Label, TimelineEvent } from "@/db/types";
 import Link from "next/link";
 
 export const dynamic = "force-dynamic";
@@ -58,40 +57,21 @@ export default async function SearchPage({
     );
   }
 
-  const pattern = `%${query}%`;
+  const supabase = getSupabase();
+  // PostgREST .or() syntax cannot contain %, _, commas or parentheses inside
+  // a value, so strip them from the user term before building the pattern.
+  const term = `%${query.replace(/[%_,()\\]/g, "")}%`;
 
   const [matchedArtists, matchedSongs, matchedAlbums, matchedScenes, matchedMovements, matchedBeefs, matchedLabels, matchedEvents] =
     await Promise.all([
-      db.select().from(artists).where(
-        or(
-          ilike(artists.stageName, pattern),
-          ilike(artists.city, pattern),
-          ilike(artists.genres, pattern),
-          ilike(artists.bio, pattern),
-          ilike(artists.languages, pattern),
-        )
-      ).limit(10),
-      db.select().from(songs).where(
-        or(ilike(songs.title, pattern), ilike(songs.description, pattern))
-      ).limit(10),
-      db.select().from(albums).where(
-        or(ilike(albums.title, pattern), ilike(albums.description, pattern))
-      ).limit(10),
-      db.select().from(scenes).where(
-        or(ilike(scenes.name, pattern), ilike(scenes.description, pattern))
-      ).limit(10),
-      db.select().from(movements).where(
-        or(ilike(movements.name, pattern), ilike(movements.description, pattern))
-      ).limit(10),
-      db.select().from(beefs).where(
-        or(ilike(beefs.title, pattern), ilike(beefs.participants, pattern))
-      ).limit(10),
-      db.select().from(labels).where(
-        or(ilike(labels.name, pattern), ilike(labels.description, pattern))
-      ).limit(10),
-      db.select().from(timelineEvents).where(
-        or(ilike(timelineEvents.title, pattern), ilike(timelineEvents.description, pattern))
-      ).limit(10),
+      selectAll<Artist>(supabase.from("artists").select("*").or(`stage_name.ilike.${term},city.ilike.${term},genres.ilike.${term},bio.ilike.${term},languages.ilike.${term}`).limit(10)),
+      selectAll<Song>(supabase.from("songs").select("*").or(`title.ilike.${term},description.ilike.${term}`).limit(10)),
+      selectAll<Album>(supabase.from("albums").select("*").or(`title.ilike.${term},description.ilike.${term}`).limit(10)),
+      selectAll<Scene>(supabase.from("scenes").select("*").or(`name.ilike.${term},description.ilike.${term}`).limit(10)),
+      selectAll<Movement>(supabase.from("movements").select("*").or(`name.ilike.${term},description.ilike.${term}`).limit(10)),
+      selectAll<Beef>(supabase.from("beefs").select("*").or(`title.ilike.${term},participants.ilike.${term}`).limit(10)),
+      selectAll<Label>(supabase.from("labels").select("*").or(`name.ilike.${term},description.ilike.${term}`).limit(10)),
+      selectAll<TimelineEvent>(supabase.from("timeline_events").select("*").or(`title.ilike.${term},description.ilike.${term}`).limit(10)),
     ]);
 
   const totalResults =
@@ -157,14 +137,14 @@ export default async function SearchPage({
                 className="group border border-archive-gray-800 bg-archive-dark hover:border-archive-accent/30 transition-all p-4 flex items-center gap-4"
               >
                 <div className="w-10 h-10 bg-archive-gray-800 border border-archive-gray-700 flex items-center justify-center text-archive-accent font-bold text-sm shrink-0">
-                  {a.stageName.charAt(0)}
+                  {a.stage_name.charAt(0)}
                 </div>
                 <div>
                   <h3 className="text-archive-white font-semibold group-hover:text-archive-accent transition-colors">
-                    {a.stageName}
+                    {a.stage_name}
                   </h3>
                   <p className="text-archive-gray-500 text-xs">
-                    {[a.city, a.activeFrom ? `Since ${a.activeFrom}` : null].filter(Boolean).join(" · ")}
+                    {[a.city, a.active_from ? `Since ${a.active_from}` : null].filter(Boolean).join(" · ")}
                   </p>
                 </div>
               </Link>
@@ -183,7 +163,7 @@ export default async function SearchPage({
             {matchedSongs.map((s) => (
               <div key={s.id} className="p-4 hover:bg-archive-gray-900/50 transition-colors">
                 <div className="flex items-center gap-4">
-                  <span className="text-archive-accent font-mono text-xs w-14">{s.releaseDate}</span>
+                  <span className="text-archive-accent font-mono text-xs w-14">{s.release_date}</span>
                   <h3 className="text-archive-white font-semibold text-sm">{s.title}</h3>
                   <span className="text-archive-gray-600 text-[10px] ml-auto">{s.type}</span>
                 </div>
@@ -203,7 +183,7 @@ export default async function SearchPage({
             {matchedAlbums.map((a) => (
               <div key={a.id} className="p-4 hover:bg-archive-gray-900/50 transition-colors">
                 <div className="flex items-center gap-4">
-                  <span className="text-archive-accent font-mono text-xs w-14">{a.releaseDate}</span>
+                  <span className="text-archive-accent font-mono text-xs w-14">{a.release_date}</span>
                   <h3 className="text-archive-white font-semibold text-sm">{a.title}</h3>
                   <span className="text-archive-gray-600 text-[10px] ml-auto">{a.type}</span>
                 </div>

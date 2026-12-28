@@ -1,3 +1,11 @@
+-- DHH Archive — Supabase schema
+-- Run this ENTIRE file once in the Supabase Dashboard:
+--   SQL Editor -> New query -> paste -> Run
+-- It creates all 15 tables. After that, load content with:
+--   npm run db:seed
+-- (Safe to ignore errors about tables already existing only if re-running;
+--  for a fresh project this runs cleanly.)
+
 CREATE TABLE "albums" (
 	"id" serial PRIMARY KEY NOT NULL,
 	"slug" varchar(255) NOT NULL,
@@ -14,7 +22,6 @@ CREATE TABLE "albums" (
 	"created_at" timestamp DEFAULT now(),
 	CONSTRAINT "albums_slug_unique" UNIQUE("slug")
 );
---> statement-breakpoint
 CREATE TABLE "artists" (
 	"id" serial PRIMARY KEY NOT NULL,
 	"slug" varchar(255) NOT NULL,
@@ -39,7 +46,6 @@ CREATE TABLE "artists" (
 	"created_at" timestamp DEFAULT now(),
 	CONSTRAINT "artists_slug_unique" UNIQUE("slug")
 );
---> statement-breakpoint
 CREATE TABLE "battles" (
 	"id" serial PRIMARY KEY NOT NULL,
 	"slug" varchar(255) NOT NULL,
@@ -57,7 +63,6 @@ CREATE TABLE "battles" (
 	"created_at" timestamp DEFAULT now(),
 	CONSTRAINT "battles_slug_unique" UNIQUE("slug")
 );
---> statement-breakpoint
 CREATE TABLE "beefs" (
 	"id" serial PRIMARY KEY NOT NULL,
 	"slug" varchar(255) NOT NULL,
@@ -76,7 +81,6 @@ CREATE TABLE "beefs" (
 	"created_at" timestamp DEFAULT now(),
 	CONSTRAINT "beefs_slug_unique" UNIQUE("slug")
 );
---> statement-breakpoint
 CREATE TABLE "creators" (
 	"id" serial PRIMARY KEY NOT NULL,
 	"slug" varchar(255) NOT NULL,
@@ -91,7 +95,6 @@ CREATE TABLE "creators" (
 	"created_at" timestamp DEFAULT now(),
 	CONSTRAINT "creators_slug_unique" UNIQUE("slug")
 );
---> statement-breakpoint
 CREATE TABLE "crews" (
 	"id" serial PRIMARY KEY NOT NULL,
 	"slug" varchar(255) NOT NULL,
@@ -107,7 +110,6 @@ CREATE TABLE "crews" (
 	"created_at" timestamp DEFAULT now(),
 	CONSTRAINT "crews_slug_unique" UNIQUE("slug")
 );
---> statement-breakpoint
 CREATE TABLE "events" (
 	"id" serial PRIMARY KEY NOT NULL,
 	"slug" varchar(255) NOT NULL,
@@ -122,7 +124,6 @@ CREATE TABLE "events" (
 	"created_at" timestamp DEFAULT now(),
 	CONSTRAINT "events_slug_unique" UNIQUE("slug")
 );
---> statement-breakpoint
 CREATE TABLE "labels" (
 	"id" serial PRIMARY KEY NOT NULL,
 	"slug" varchar(255) NOT NULL,
@@ -138,7 +139,6 @@ CREATE TABLE "labels" (
 	"created_at" timestamp DEFAULT now(),
 	CONSTRAINT "labels_slug_unique" UNIQUE("slug")
 );
---> statement-breakpoint
 CREATE TABLE "movements" (
 	"id" serial PRIMARY KEY NOT NULL,
 	"slug" varchar(255) NOT NULL,
@@ -154,7 +154,6 @@ CREATE TABLE "movements" (
 	"created_at" timestamp DEFAULT now(),
 	CONSTRAINT "movements_slug_unique" UNIQUE("slug")
 );
---> statement-breakpoint
 CREATE TABLE "relationships" (
 	"id" serial PRIMARY KEY NOT NULL,
 	"source_type" varchar(100) NOT NULL,
@@ -166,7 +165,6 @@ CREATE TABLE "relationships" (
 	"period" varchar(100),
 	"created_at" timestamp DEFAULT now()
 );
---> statement-breakpoint
 CREATE TABLE "scenes" (
 	"id" serial PRIMARY KEY NOT NULL,
 	"slug" varchar(255) NOT NULL,
@@ -184,7 +182,6 @@ CREATE TABLE "scenes" (
 	"created_at" timestamp DEFAULT now(),
 	CONSTRAINT "scenes_slug_unique" UNIQUE("slug")
 );
---> statement-breakpoint
 CREATE TABLE "songs" (
 	"id" serial PRIMARY KEY NOT NULL,
 	"slug" varchar(255) NOT NULL,
@@ -204,7 +201,6 @@ CREATE TABLE "songs" (
 	"created_at" timestamp DEFAULT now(),
 	CONSTRAINT "songs_slug_unique" UNIQUE("slug")
 );
---> statement-breakpoint
 CREATE TABLE "sources" (
 	"id" serial PRIMARY KEY NOT NULL,
 	"title" varchar(500) NOT NULL,
@@ -218,7 +214,6 @@ CREATE TABLE "sources" (
 	"description" text,
 	"created_at" timestamp DEFAULT now()
 );
---> statement-breakpoint
 CREATE TABLE "stories" (
 	"id" serial PRIMARY KEY NOT NULL,
 	"slug" varchar(255) NOT NULL,
@@ -232,7 +227,6 @@ CREATE TABLE "stories" (
 	"created_at" timestamp DEFAULT now(),
 	CONSTRAINT "stories_slug_unique" UNIQUE("slug")
 );
---> statement-breakpoint
 CREATE TABLE "timeline_events" (
 	"id" serial PRIMARY KEY NOT NULL,
 	"date" varchar(50) NOT NULL,
@@ -248,7 +242,4 @@ CREATE TABLE "timeline_events" (
 	"related_artist_id" integer,
 	"created_at" timestamp DEFAULT now()
 );
---> statement-breakpoint
-ALTER TABLE "albums" ADD CONSTRAINT "albums_artist_id_artists_id_fk" FOREIGN KEY ("artist_id") REFERENCES "public"."artists"("id") ON DELETE no action ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "songs" ADD CONSTRAINT "songs_artist_id_artists_id_fk" FOREIGN KEY ("artist_id") REFERENCES "public"."artists"("id") ON DELETE no action ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "timeline_events" ADD CONSTRAINT "timeline_events_related_artist_id_artists_id_fk" FOREIGN KEY ("related_artist_id") REFERENCES "public"."artists"("id") ON DELETE no action ON UPDATE no action;

@@ -1,6 +1,5 @@
-import { db } from "@/db";
-import { beefs } from "@/db/schema";
-import { eq } from "drizzle-orm";
+import { getSupabase, selectOne } from "@/db/supabase";
+import type { Beef } from "@/db/types";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { ConfidenceBadge } from "@/components/ConfidenceBadge";
@@ -14,11 +13,10 @@ export default async function BeefPage({
 }) {
   const { slug } = await params;
 
-  const [beef] = await db
-    .select()
-    .from(beefs)
-    .where(eq(beefs.slug, slug))
-    .limit(1);
+  const supabase = getSupabase();
+  const beef = await selectOne<Beef>(
+    supabase.from("beefs").select("*").eq("slug", slug).maybeSingle()
+  );
 
   if (!beef) return notFound();
 
@@ -61,11 +59,11 @@ export default async function BeefPage({
               <p className="text-archive-white font-semibold mt-1">{beef.participants}</p>
             </div>
           )}
-          {beef.startDate && (
+          {beef.start_date && (
             <div className="border border-archive-gray-800 bg-archive-dark p-4">
               <span className="text-archive-gray-600 text-[10px] tracking-wider uppercase">Period</span>
               <p className="text-archive-white font-semibold mt-1">
-                {beef.startDate}{beef.endDate ? ` – ${beef.endDate}` : ""}
+                {beef.start_date}{beef.end_date ? ` – ${beef.end_date}` : ""}
               </p>
             </div>
           )}
@@ -78,10 +76,10 @@ export default async function BeefPage({
           </div>
         )}
 
-        {beef.trigger && (
+        {beef.trigger_event && (
           <div className="mt-10">
             <h2 className="text-archive-white text-xl font-bold mb-3">Trigger</h2>
-            <p className="text-archive-gray-300 text-base leading-relaxed">{beef.trigger}</p>
+            <p className="text-archive-gray-300 text-base leading-relaxed">{beef.trigger_event}</p>
           </div>
         )}
 

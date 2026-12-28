@@ -1,6 +1,5 @@
-import { db } from "@/db";
-import { stories } from "@/db/schema";
-import { eq } from "drizzle-orm";
+import { getSupabase, selectOne } from "@/db/supabase";
+import type { Story } from "@/db/types";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 
@@ -13,11 +12,10 @@ export default async function StoryPage({
 }) {
   const { slug } = await params;
 
-  const [story] = await db
-    .select()
-    .from(stories)
-    .where(eq(stories.slug, slug))
-    .limit(1);
+  const supabase = getSupabase();
+  const story = await selectOne<Story>(
+    supabase.from("stories").select("*").eq("slug", slug).maybeSingle()
+  );
 
   if (!story) return notFound();
 

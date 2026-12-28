@@ -1,7 +1,6 @@
 import Link from "next/link";
-import { db } from "@/db";
-import { artists } from "@/db/schema";
-import { desc } from "drizzle-orm";
+import { getSupabase, selectAll } from "@/db/supabase";
+import type { Artist } from "@/db/types";
 import { SectionHeader } from "@/components/SectionHeader";
 
 export const dynamic = "force-dynamic";
@@ -23,10 +22,10 @@ const categories = [
 ];
 
 export default async function ArtistsPage() {
-  const allArtists = await db
-    .select()
-    .from(artists)
-    .orderBy(desc(artists.documentationScore));
+  const supabase = getSupabase();
+  const allArtists = await selectAll<Artist>(
+    supabase.from("artists").select("*").order("documentation_score", { ascending: false })
+  );
 
   return (
     <div className="max-w-[1400px] mx-auto px-4 md:px-8 py-12">
@@ -68,7 +67,7 @@ export default async function ArtistsPage() {
           >
             <div className="flex items-start justify-between mb-4">
               <div className="w-12 h-12 bg-archive-gray-800 border border-archive-gray-700 flex items-center justify-center text-archive-accent font-black text-lg">
-                {artist.stageName.charAt(0)}
+                {artist.stage_name.charAt(0)}
               </div>
               {artist.category && (
                 <span className="text-[9px] tracking-wider uppercase font-mono text-archive-gray-500 border border-archive-gray-700 px-2 py-0.5">
@@ -77,20 +76,20 @@ export default async function ArtistsPage() {
               )}
             </div>
             <h3 className="text-archive-white font-bold text-lg group-hover:text-archive-accent transition-colors">
-              {artist.stageName}
+              {artist.stage_name}
             </h3>
-            {artist.realName && (
+            {artist.real_name && (
               <p className="text-archive-gray-500 text-xs mt-0.5">
-                {artist.realName}
+                {artist.real_name}
               </p>
             )}
             <div className="flex flex-wrap items-center gap-2 mt-2 text-archive-gray-500 text-xs">
               {artist.city && <span>{artist.city}</span>}
-              {artist.city && artist.activeFrom && (
+              {artist.city && artist.active_from && (
                 <span className="text-archive-gray-700">·</span>
               )}
-              {artist.activeFrom && (
-                <span>Since {artist.activeFrom}</span>
+              {artist.active_from && (
+                <span>Since {artist.active_from}</span>
               )}
             </div>
             {artist.genres && (
@@ -111,13 +110,13 @@ export default async function ArtistsPage() {
                   Documentation
                 </span>
                 <span className="text-archive-accent font-mono text-xs">
-                  {artist.documentationScore}%
+                  {artist.documentation_score}%
                 </span>
               </div>
               <div className="mt-1 h-1 bg-archive-gray-800 rounded-full overflow-hidden">
                 <div
                   className="h-full bg-archive-accent/60 rounded-full"
-                  style={{ width: `${artist.documentationScore}%` }}
+                  style={{ width: `${artist.documentation_score}%` }}
                 />
               </div>
             </div>
