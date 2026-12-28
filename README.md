@@ -30,6 +30,9 @@ npm run db:seed
 npm run dev
 ```
 
+No terminal? Paste `supabase/seed.sql` in the SQL Editor instead —
+it loads the same content.
+
 Open http://localhost:3000. `/api/health` should return `{"ok":true}`.
 
 ## Deploy on Vercel

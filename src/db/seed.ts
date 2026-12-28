@@ -22,6 +22,7 @@ const supabase = createClient(url, key, {
 const COLUMN_OVERRIDES: Record<string, string> = {
   trigger: "trigger_event",
   artists: "artists_list",
+  label: "label_name",
 };
 
 function toRow(obj: Record<string, unknown>): Record<string, unknown> {
